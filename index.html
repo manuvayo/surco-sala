@@ -45,7 +45,7 @@ header{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:env(safe
 .btn:disabled:not(.read){opacity:.5}
 .btn:disabled{cursor:default}
 .stack{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.verdict{border-radius:14px;padding:14px 16px;font-weight:700;background:var(--deep)}
+.verdict{color:#fff;border-radius:14px;padding:14px 16px;font-weight:700;background:var(--deep)}
 .verdict.good{background:var(--mint);color:var(--ink)}
 .emojis{font-size:clamp(40px,14vw,76px);line-height:1.15;text-align:center;justify-items:center}
 .words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -82,6 +82,10 @@ main[aria-busy=true] .buzzer button.sent{background:var(--mint)}
 @keyframes turn{to{transform:rotate(1turn)}}
 dialog{border:0;border-radius:22px;background:var(--paper);color:var(--ink);padding:20px;width:min(90vw,380px)}
 dialog::backdrop{background:#0008}
+.quiet{background:none;color:#fff;font-size:15px;font-weight:700;min-height:44px;width:100%}
+textarea{font:inherit;width:100%;min-height:120px;border:2px solid var(--ink);border-radius:12px;padding:12px;background:#fff;color:var(--ink);resize:vertical}
+textarea::placeholder{color:#6b5f5f;opacity:1}
+dialog small{font-size:14px}
 .link{color:#fff;text-align:center;font-weight:700;padding:10px}
 </style>
 </head>
@@ -94,6 +98,7 @@ dialog::backdrop{background:#0008}
 <main class="wrap" id="main"></main>
 <dialog id="ask"><div class="stack"><h2>¿Salir de la sala?</h2>
   <button class="btn primary" value="no">Seguir en la sala</button><button class="btn secondary" value="yes">Sí, salir</button></div></dialog>
+<dialog id="report" aria-labelledby="report-title"><div class="stack" id="report-body"></div></dialog>
 <noscript><p class="wrap">Para jugar hace falta JavaScript.</p></noscript>
 <script>
 'use strict'
@@ -104,6 +109,7 @@ const LETTERS = /[^BCDFGHJKLMNPQRSTVWXZ]/g
 const ERRORS = {
   no_room: 'No encontré esa sala. Fijate si el código está bien o si ya la cerraron.',
   full: 'La sala está llena.',
+  too_many: 'Ya llegaron muchos avisos juntos. Probá de nuevo en un rato.',
   connection: 'No hay conexión. Revisá internet y probá de nuevo.'
 }
 ERRORS.closed = ERRORS.gone = ERRORS.no_team = ERRORS.no_room
@@ -220,7 +226,8 @@ function askCode(code = '', error) {
     el('h1', {}, 'Unirme a una sala'),
     el('div', { class: 'panel' }, el('b', {}, 'Código de la sala'), field,
       el('p', {}, 'Son 4 letras. Están en la tele o en el celu de quien abrió la sala.')),
-    button, error && message(error)
+    button, error && message(error),
+    el('button', { class: 'quiet', onclick: () => report() }, '✉️ Mandar una sugerencia')
   )
 }
 
@@ -424,7 +431,8 @@ async function tap(action) {
 function draw() {
   const pieces = [
     screen.title && { kind: 'title', text: screen.title }, ...screen.blocks,
-    screen.scores.length && { kind: 'scores', scores: screen.scores }
+    screen.scores.length && { kind: 'scores', scores: screen.scores },
+    screen.card && { kind: 'report', card: screen.card }
   ].filter(Boolean)
   const before = drawn
   drawn = pieces.map((piece, index) => {
@@ -461,6 +469,7 @@ const DRAW = {
   scores: piece => el('div', { class: 'panel scores' }, ...piece.scores.map(row =>
     el('div', { class: row.isActive ? 'active' : null },
       el('b', {}, (row.isMine ? '★ ' : '') + row.name), el('span', {}, row.detail), row.note && el('em', {}, row.note)))),
+  report: piece => el('button', { class: 'quiet', onclick: () => report(piece.card) }, '⚑ Avisar un error en esta carta'),
   song: piece => DRAW.card({ ...piece, isBig: true }),
   number: drawNumber, scale: drawScale, buzzer: drawBuzzer, bomb: drawBomb
 }
@@ -570,6 +579,39 @@ function drawBomb(piece) {
   }
   setTimeout(tick)
   return node
+}
+
+// MARK: Reports
+
+/** Tells that a card is wrong or, without one, sends a suggestion. The game may go on underneath. */
+function report(card) {
+  const dialog = $('report')
+  const close = el('button', { class: 'btn secondary', onclick: () => dialog.close() }, 'Cerrar')
+  const placeholder = card ? '¿Qué está mal? Si sabés la correcta, contanos (opcional)' : 'Una idea, un juego nuevo, algo que no anda…'
+  const field = el('textarea', { maxlength: 500, placeholder, 'aria-label': placeholder })
+  const send = el('button', { class: 'btn primary', disabled: !card }, 'Mandar')
+  const status = el('div')
+  field.addEventListener('input', () => { send.disabled = !card && !field.value.trim() })
+  send.addEventListener('click', async () => {
+    send.disabled = true
+    status.replaceChildren()
+    try {
+      await call('report_send', {
+        p_kind: card ? 'card' : 'suggestion', p_message: field.value, p_source: 'web',
+        p_game: card?.game ?? null, p_card_key: card?.key ?? null, p_shown: card?.shown ?? null
+      })
+      $('report-body').replaceChildren(
+        el('h2', { id: 'report-title' }, '¡Gracias!'), el('p', {}, 'Ya nos llegó. Gracias por ayudar a mejorar Surco.'), close)
+    } catch (error) {
+      send.disabled = false
+      status.replaceChildren(message(error))
+    }
+  })
+  $('report-body').replaceChildren(
+    el('h2', { id: 'report-title' }, card ? '¿Hay un error?' : '¿Qué le cambiarías a Surco?'),
+    ...(card ? [el('p', {}, card.shown)] : []), field, status, send, close,
+    el('small', {}, 'Lo lee solo quien hace Surco. No se manda tu nombre ni el de los equipos.'))
+  dialog.showModal()
 }
 
 // MARK: Clock
