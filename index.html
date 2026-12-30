@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://omegkqfwfctvhsdzpttq.supabase.co wss://omegkqfwfctvhsdzpttq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#cf3420">
+<meta name="description" content="Poné el código de la sala y jugá desde tu celu.">
+<meta property="og:title" content="Surco: entrá a la sala">
+<meta property="og:description" content="Poné el código de la sala y jugá desde tu celu.">
+<title>Surco: entrá a la sala</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23211013'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ffd552'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23211013'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#cf3420;--deep:#a82412;--ink:#211013;--paper:#fff7ee;--sand:#f0dfd0;--mint:#9be6d9;--right:#7ed957;--sun:#ffd552}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);color:#fff;font:17px/1.4 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+h1,h2,p{margin:0}
+h1,h2,.big{font-weight:900;line-height:1.12;letter-spacing:-.01em}
+h1{font-size:28px}h2,.big{font-size:22px}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px var(--ink)}
+.wrap{max-width:600px;margin:0 auto;padding:16px calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+header{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:env(safe-area-inset-top)}
+.bar{max-width:600px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:8px}
+.bar h2{flex:1}
+.small{background:var(--deep);border-radius:14px;min-height:44px;padding:0 14px;font-size:15px;font-weight:700}
+#offline{background:var(--sun);color:var(--ink);text-align:center;font-size:15px;font-weight:700;padding:6px}
+#clock{max-width:600px;margin:0 auto;padding:0 16px 8px;display:flex;align-items:center;gap:12px}
+#clock .track{flex:1;height:12px;border-radius:6px;background:var(--deep);overflow:hidden}
+#clock .fill{height:100%;width:100%;border-radius:6px;background:#fff;transform-origin:left}
+#clock.short .fill{background:var(--sun)}#clock.short b{color:var(--sun)}
+#clock b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.panel{background:var(--paper);color:var(--ink);border-radius:22px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.semi{font-size:20px;font-weight:600}
+.btn{display:block;width:100%;border-radius:14px;padding:12px 16px;min-height:50px;font-weight:700;text-align:center;text-decoration:none;color:var(--ink);background:var(--paper)}
+.btn small{display:block;font-weight:400;font-size:13px}
+.btn.primary{background:var(--sun);font-size:20px;min-height:60px}
+.btn.secondary{background:var(--deep);color:#fff}
+.btn.mint{background:var(--mint)}.btn.sand{background:var(--sand)}.btn.right{background:var(--right)}
+.btn:active:not(:disabled){opacity:.75}
+.btn:disabled:not(.read){opacity:.5}
+.btn:disabled{cursor:default}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.verdict{border-radius:14px;padding:14px 16px;font-weight:700;background:var(--deep)}
+.verdict.good{background:var(--mint);color:var(--ink)}
+.emojis{font-size:clamp(40px,14vw,76px);line-height:1.15;text-align:center;justify-items:center}
+.words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.words>*{min-height:58px;border-radius:12px;padding:6px 4px;font-weight:800;font-size:16px;display:grid;place-items:center;text-align:center;background:var(--deep);color:#fff}
+.words .on{background:var(--paper);color:var(--ink)}
+input{width:100%;min-height:56px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;background:#fff;color:var(--ink);font-weight:700;font-size:26px}
+input::placeholder{color:#6b5f5f;opacity:1}
+input.code{font:900 44px/1 ui-monospace,Menlo,Consolas,monospace;text-align:center;letter-spacing:.12em;text-transform:uppercase;min-height:76px}
+input.name{font-size:18px;font-weight:600;min-height:52px}
+.buzzer{display:grid;justify-items:center;gap:12px;text-align:center}
+.buzzer button{width:min(70vw,250px);aspect-ratio:1;border-radius:50%;border:6px solid var(--ink);background:var(--sun);color:var(--ink);font-weight:900;font-size:28px;line-height:1.1;padding:24px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.buzzer button:active:not(:disabled){transform:scale(.93)}
+.buzzer button:disabled{background:var(--mint);cursor:default}
+.ends{display:flex;justify-content:space-between;gap:16px;font-weight:800}.ends span:last-child{text-align:right}
+.scale{position:relative;height:64px;touch-action:none}
+.scale .rail{position:absolute;inset:14px 0;border-radius:12px;background:var(--sand);overflow:hidden}
+.scale .zone{position:absolute;top:0;bottom:0}
+.scale .pin{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;border-radius:3px;background:var(--ink)}
+.scale .pin::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--ink);border:4px solid var(--sun)}
+.scale input{position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:grab;padding:0}
+.scale input:focus-visible+.ring{outline:3px solid var(--ink);outline-offset:2px;position:absolute;inset:8px 0;border-radius:14px}
+.bomb{text-align:center;display:grid;gap:12px;justify-items:center}
+.bomb i{font-style:normal;font-size:100px;line-height:1.2}.bomb.mine i{font-size:150px}
+.bomb.lit i{animation:shake .35s infinite}
+@keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.bomb.lit i{animation:none}}
+.scores div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:8px 12px;border-radius:12px}
+.scores .active{background:var(--sand)}
+.scores b{font-weight:800}.scores em{grid-column:1/-1;font-style:normal;font-size:14px}
+main[aria-busy=true] :is(button,a.btn){pointer-events:none}
+main[aria-busy=true] .btn:not(.read){opacity:.5}
+main[aria-busy=true] .buzzer button.sent{background:var(--mint)}
+.spin{width:36px;height:36px;border:4px solid #fff5;border-top-color:#fff;border-radius:50%;margin:40px auto;animation:turn 1s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+dialog{border:0;border-radius:22px;background:var(--paper);color:var(--ink);padding:20px;width:min(90vw,380px)}
+dialog::backdrop{background:#0008}
+.link{color:#fff;text-align:center;font-weight:700;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><h2 id="room">Surco</h2><button class="small" id="leave" hidden>Salir</button></div>
+  <div id="offline" role="status" hidden>Reconectando…</div>
+  <div id="clock" hidden><div class="track"><div class="fill"></div></div><b role="timer"></b></div>
+</header>
+<main class="wrap" id="main"></main>
+<dialog id="ask"><div class="stack"><h2>¿Salir de la sala?</h2>
+  <button class="btn primary" value="no" autofocus>Seguir en la sala</button><button class="btn secondary" value="yes">Sí, salir</button></div></dialog>
+<noscript><p class="wrap">Para jugar hace falta JavaScript.</p></noscript>
+<script>
+'use strict'
+const HOST = 'omegkqfwfctvhsdzpttq.supabase.co'
+// Public by design: the database only lets it call the functions of the rooms.
+const KEY = 'sb_publishable_ke3pOrknGWQEo7nXc3sZdQ_UsOZZdjJ'
+const LETTERS = /[^BCDFGHJKLMNPQRSTVWXZ]/g
+const ERRORS = {
+  no_room: 'No encontré esa sala. Fijate si el código está bien o si ya la cerraron.',
+  full: 'La sala está llena.',
+  connection: 'No hay conexión. Revisá internet y probá de nuevo.'
+}
+ERRORS.closed = ERRORS.gone = ERRORS.no_team = ERRORS.no_room
+
+const $ = id => document.getElementById(id)
+const main = $('main')
+const sleep = ms => new Promise(done => setTimeout(done, ms))
+
+/** Everything that comes from the room is set as text, never as HTML. */
+function el(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag)
+  for (const [name, value] of Object.entries(attributes)) {
+    if (name.startsWith('on')) node.addEventListener(name.slice(2), value)
+    else if (value === true) node.setAttribute(name, '')
+    else if (value !== false && value != null) node.setAttribute(name, value)
+  }
+  node.append(...children.filter(child => child != null && child !== false))
+  return node
+}
+
+const store = {
+  get(key) { try { return JSON.parse(localStorage.getItem('surco.' + key)) } catch { return null } },
+  set(key, value) {
+    try {
+      if (value == null) localStorage.removeItem('surco.' + key)
+      else localStorage.setItem('surco.' + key, JSON.stringify(value))
+    } catch { /* Private mode: the room is forgotten when the page closes. */ }
+  }
+}
+
+async function call(name, body) {
+  let response
+  try {
+    response = await fetch(`https://${HOST}/rest/v1/rpc/${name}`, {
+      method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), signal: AbortSignal.timeout?.(8000)
+    })
+    if (response.ok) return response.status === 204 ? null : await response.json()
+  } catch { throw new Error('connection') }
+  const failure = await response.json().catch(() => ({}))
+  throw new Error(ERRORS[failure.message] ? failure.message : 'connection')
+}
+
+// MARK: Sound
+
+let audio
+function wakeAudio() {
+  const Context = window.AudioContext || window.webkitAudioContext
+  if (!Context) return
+  audio ??= new Context()
+  if (audio.state !== 'running') audio.resume().catch(() => {})
+}
+addEventListener('pointerdown', wakeAudio, true)
+
+function beep(frequency, seconds, type, volume) {
+  if (audio?.state !== 'running') return
+  const [tone, gain, now] = [audio.createOscillator(), audio.createGain(), audio.currentTime]
+  tone.type = type
+  tone.frequency.setValueAtTime(frequency, now)
+  tone.frequency.exponentialRampToValueAtTime(frequency / 3, now + seconds)
+  gain.gain.setValueAtTime(volume, now)
+  gain.gain.exponentialRampToValueAtTime(0.001, now + seconds)
+  tone.connect(gain).connect(audio.destination)
+  tone.start(now)
+  tone.stop(now + seconds)
+}
+const buzz = pattern => navigator.vibrate?.(pattern)
+
+let lock
+async function stayAwake() {
+  if (!ticket || document.hidden || (lock && !lock.released)) return
+  try { lock = await navigator.wakeLock?.request('screen') } catch { /* Low battery, or an old browser. */ }
+}
+
+// MARK: Joining
+
+let ticket = null
+let visit = 0
+
+function show(...nodes) {
+  drawn = []
+  main.setAttribute('aria-busy', 'false')
+  main.replaceChildren(...nodes.filter(Boolean))
+  scrollTo(0, 0)
+}
+
+function frame(title) {
+  $('room').textContent = title
+  $('leave').hidden = !ticket
+  if (!ticket) { $('clock').hidden = true; $('offline').hidden = true }
+}
+
+const tidy = text => text.toUpperCase().replace(LETTERS, '').slice(0, 4)
+const message = error => el('p', { class: 'verdict', role: 'alert' }, ERRORS[error.message] ?? ERRORS.connection)
+
+function askCode(code = '', error) {
+  ticket = null
+  visit++
+  frame('Surco')
+  const field = el('input', {
+    class: 'code', maxlength: 8, autocapitalize: 'characters', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false',
+    'aria-label': 'Código de la sala', enterkeyhint: 'go', value: code
+  })
+  const button = el('button', { class: 'btn primary', disabled: code.length !== 4 }, 'Buscar la sala')
+  field.addEventListener('input', () => {
+    const clean = tidy(field.value)
+    if (clean !== field.value) field.value = clean
+    button.disabled = clean.length !== 4
+  })
+  const go = () => { if (!button.disabled) { button.disabled = true; search(field.value) } }
+  field.addEventListener('keydown', event => { if (event.key === 'Enter') go() })
+  button.addEventListener('click', go)
+  show(
+    el('h1', {}, 'Unirme a una sala'),
+    el('div', { class: 'panel' }, el('b', {}, 'Código de la sala'), field,
+      el('p', {}, 'Son 4 letras. Están en la tele o en el celu de quien abrió la sala.')),
+    button, error && message(error)
+  )
+}
+
+async function search(code) {
+  const mine = ++visit
+  try {
+    const room = await call('room_peek', { p_code: code })
+    if (mine !== visit) return
+    if (!room) throw new Error('no_room')
+    askTeam(room)
+  } catch (error) { if (mine === visit) askCode(code, error) }
+}
+
+function askTeam(room) {
+  frame(`Sala ${room.code}`)
+  let team = null
+  const name = el('input', {
+    class: 'name', maxlength: 16, autocomplete: 'given-name', placeholder: 'Tu nombre', 'aria-label': 'Tu nombre',
+    enterkeyhint: 'done', value: store.get('name') ?? ''
+  })
+  name.addEventListener('keydown', event => { if (event.key === 'Enter') name.blur() })
+  const join = el('button', { class: 'btn primary', disabled: true }, 'Entrar')
+  const status = el('div')
+  const check = () => { join.disabled = team === null || !name.value.trim() }
+  name.addEventListener('input', check)
+  const teams = room.teams.map(option => {
+    const button = el('button', { class: 'btn', 'aria-pressed': 'false' }, option.name,
+      el('small', {}, option.players?.length ? option.players.join(', ') : 'Todavía no hay nadie'))
+    button.addEventListener('click', () => {
+      team = option.id
+      for (const other of teams) {
+        other.classList.toggle('mint', other === button)
+        other.setAttribute('aria-pressed', String(other === button))
+      }
+      check()
+    })
+    return button
+  })
+  join.addEventListener('click', async () => {
+    join.disabled = true
+    status.replaceChildren()
+    store.set('name', name.value.trim())
+    try {
+      const joined = await call('room_join', { p_code: room.code, p_name: name.value.trim(), p_team: team })
+      enter({ code: joined.code, key: joined.key })
+    } catch (error) {
+      check()
+      status.replaceChildren(message(error))
+    }
+  })
+  const isPhone = /iPhone|iPad/.test(navigator.userAgent)
+  show(
+    name, el('h2', {}, '¿En qué equipo jugás?'), ...teams, join, status,
+    isPhone && el('a', { class: 'link', href: `surco://sala/${room.code}` }, '¿Tenés Surco instalado? Abrila en la app')
+  )
+}
+
+// MARK: In the room
+
+let screen, rev, publishedAt, pending, drawn = []
+let socket, isListening, isReading, readsAgain, poll
+
+function enter(newTicket) {
+  ticket = newTicket
+  visit++
+  store.set('ticket', ticket)
+  history.replaceState(null, '', '#' + ticket.code)
+  screen = null
+  rev = -1
+  pending = null
+  isReading = readsAgain = false
+  frame(`Sala ${ticket.code}`)
+  show(el('div', { class: 'spin', role: 'status', 'aria-label': 'Cargando' }))
+  start()
+  stayAwake()
+}
+
+function start() {
+  stop()
+  if (!ticket) return
+  look()
+  listen(0)
+}
+
+function stop() {
+  clearTimeout(poll)
+  const old = socket
+  socket = null
+  isListening = false
+  old?.close()
+}
+
+/** Also without the socket the game goes on, only a bit later. */
+function look() {
+  read()
+  poll = setTimeout(look, isListening ? 4000 : 1200)
+}
+
+function listen(failures) {
+  const [mine, opened] = [new WebSocket(`wss://${HOST}/realtime/v1/websocket?apikey=${KEY}&vsn=1.0.0`), Date.now()]
+  const topic = `realtime:room-${ticket.code}`
+  let ref = 1, beat
+  socket = mine
+  const send = (to, event, payload) => mine.send(JSON.stringify({ topic: to, event, payload, ref: String(ref), join_ref: '1' }))
+  mine.onopen = () => {
+    send(topic, 'phx_join', {
+      config: { broadcast: { ack: false, self: false }, presence: { enabled: false }, postgres_changes: [], private: false }
+    })
+    beat = setInterval(() => { ref++; send('phoenix', 'heartbeat', {}) }, 20000)
+  }
+  mine.onmessage = ({ data }) => {
+    let news
+    try { news = JSON.parse(data) } catch { return }
+    if (mine !== socket || news.topic !== topic) return
+    if (news.event === 'phx_reply' && news.payload?.status === 'ok') { isListening = true; read() }
+    else if (news.event === 'broadcast' && news.payload?.event === 'screen') read()
+    else if (news.event === 'phx_error' || news.event === 'phx_close' || news.payload?.status === 'error') mine.close()
+  }
+  mine.onclose = async () => {
+    clearInterval(beat)
+    if (mine !== socket) return
+    isListening = false
+    const next = Date.now() - opened > 30000 ? 1 : Math.min(failures + 1, 5)
+    await sleep(next * 2000)
+    if (mine === socket) listen(next)
+  }
+}
+
+async function read() {
+  if (isReading) { readsAgain = true; return }
+  isReading = true
+  const mine = ticket
+  do {
+    readsAgain = false
+    try {
+      const sent = Date.now()
+      const answer = await call('room_screen', { p_key: mine.key, p_rev: rev })
+      if (mine !== ticket) return
+      $('offline').hidden = true
+      if (answer.status !== 'ok') { finish(answer.status); break }
+      if (answer.screen && answer.rev > rev) {
+        rev = answer.rev
+        // Half of the trip is the best guess of how old the answer is.
+        publishedAt = Date.now() - (answer.age ?? 0) - (Date.now() - sent) / 2
+        take(answer.screen)
+      }
+    } catch {
+      if (mine !== ticket) return
+      $('offline').hidden = false
+      break
+    }
+  } while (readsAgain)
+  isReading = false
+}
+
+function finish(status) {
+  stop()
+  store.set('ticket', null)
+  ticket = null
+  history.replaceState(null, '', location.pathname)
+  frame('Surco')
+  lock?.release().catch(() => {})
+  show(
+    el('h1', {}, status === 'closed' ? 'La sala se cerró' : 'Ya no estás en esta sala'),
+    status === 'closed' && el('p', {}, '¡Gracias por jugar!'),
+    el('button', { class: 'btn primary', onclick: () => askCode() }, 'Unirme a otra sala')
+  )
+}
+
+function take(next) {
+  const wasMine = screen?.isYourTurn
+  const moved = screen?.step !== next.step
+  screen = next
+  free()
+  draw()
+  if (next.isYourTurn && !wasMine) buzz([80, 60, 80])
+  if (moved) scrollTo(0, 0)
+}
+
+function free() {
+  pending = null
+  main.setAttribute('aria-busy', 'false')
+}
+
+async function tap(action) {
+  if (pending || !ticket) return
+  const mine = pending = action
+  main.setAttribute('aria-busy', 'true')
+  try {
+    await call('room_act', { p_key: ticket.key, p_step: screen.step, p_action: action.key, p_value: action.value ?? null })
+    // The new screen frees the buttons. If the tap changed nothing, they come back on their own.
+    read()
+    await sleep(1500)
+  } catch { if (ticket) $('offline').hidden = false }
+  if (pending === mine) free()
+}
+
+// MARK: Drawing
+
+/** Pieces that did not change stay in place, so that nothing being typed or moved is lost. */
+function draw() {
+  const pieces = [
+    screen.title && { kind: 'title', text: screen.title }, ...screen.blocks,
+    screen.scores.length && { kind: 'scores', scores: screen.scores }
+  ].filter(Boolean)
+  const before = drawn
+  drawn = pieces.map((piece, index) => {
+    const old = before.find(other => other.index === index)
+    const key = `${piece.kind}|${piece.key ?? ''}|${piece.kind === 'title' || piece.kind === 'scores' ? '' : screen.step}`
+    const json = JSON.stringify(piece)
+    const holdsInput = piece.kind === 'number' || (piece.kind === 'scale' && piece.key)
+    if (old && old.key === key && (old.json === json || holdsInput)) return { ...old, json }
+    return { index, key, json, node: (DRAW[piece.kind] ?? (() => el('span')))(piece) }
+  })
+  const keep = new Set(drawn.map(piece => piece.node))
+  for (const node of [...main.children]) if (!keep.has(node)) node.remove()
+  drawn.forEach(({ node }, index) => { if (main.children[index] !== node) main.insertBefore(node, main.children[index] ?? null) })
+  setClock()
+}
+
+const number = value => value.toLocaleString('es-AR')
+
+const DRAW = {
+  title: piece => el('h1', { 'aria-live': 'polite' }, piece.text),
+  text: piece => el('p', { class: piece.isBig ? 'big' : null }, piece.text ?? ''),
+  card: piece => el('div', { class: 'panel' },
+    el('p', { class: piece.isBig ? 'big' : 'semi' }, piece.text ?? ''), piece.detail && el('p', {}, piece.detail)),
+  verdict: piece => el('p', { class: 'verdict' + (piece.isPositive ? ' good' : '') }, piece.text ?? ''),
+  emojis: piece => el('div', { class: 'panel emojis' }, piece.text ?? ''),
+  control: () => el('span', { hidden: true }),
+  list: piece => el('div', { class: 'panel' },
+    piece.text && el('b', {}, piece.text), ...(piece.lines ?? []).map(line => el('p', {}, line))),
+  words: piece => el('div', { class: 'words' }, ...(piece.words ?? []).map((word, index) =>
+    word != null ? el('div', { class: 'on' }, word)
+      : piece.key ? el('button', { 'aria-label': `Destapar la palabra ${index + 1}`, onclick: () => tap({ key: piece.key, value: index }) }, String(index + 1))
+        : el('div', {}, String(index + 1)))),
+  buttons: piece => el('div', { class: 'stack' }, piece.text && el('h2', {}, piece.text), ...(piece.options ?? []).map(option)),
+  scores: piece => el('div', { class: 'panel scores' }, ...piece.scores.map(row =>
+    el('div', { class: row.isActive ? 'active' : null },
+      el('b', {}, (row.isMine ? '★ ' : '') + row.name), el('span', {}, row.detail), row.note && el('em', {}, row.note)))),
+  song: piece => DRAW.card({ ...piece, isBig: true }),
+  number: drawNumber, scale: drawScale, buzzer: drawBuzzer, bomb: drawBomb
+}
+
+function option(item) {
+  const attributes = { class: `btn ${item.style ?? 'paper'}` }
+  const text = [item.title, item.detail && el('small', {}, item.detail)]
+  if (!item.tap && /^https:\/\//.test(item.url ?? '')) {
+    return el('a', { ...attributes, href: item.url, target: '_blank', rel: 'noopener' }, ...text)
+  }
+  if (!item.tap) return el('div', { class: attributes.class + ' read' }, ...text)
+  return el('button', { ...attributes, disabled: item.isEnabled === false, onclick: () => tap(item.tap) }, ...text)
+}
+
+function drawNumber(piece) {
+  const digits = piece.digits ?? 9
+  const field = el('input', {
+    inputmode: 'numeric', autocomplete: 'off', placeholder: piece.text ?? '', 'aria-label': piece.text ?? '', enterkeyhint: 'send'
+  })
+  const button = el('button', { class: 'btn primary', disabled: true }, piece.submit ?? '')
+  const typed = () => field.value.replace(/\D/g, '').slice(0, digits)
+  field.addEventListener('input', () => {
+    const text = typed()
+    // A year is written as it is. Any other number gets its dots.
+    field.value = piece.isExact || !text ? text : number(Number(text))
+    button.disabled = piece.isExact ? text.length !== digits : !text
+  })
+  const send = () => { if (!button.disabled) tap({ key: piece.key, value: Number(typed()) }) }
+  field.addEventListener('keydown', event => { if (event.key === 'Enter') send() })
+  button.addEventListener('click', send)
+  const node = el('div', { class: 'panel' }, field, button)
+  node.lastChance = send
+  return node
+}
+
+function drawScale(piece) {
+  const rail = el('div', { class: 'rail' })
+  const paint = (node, from, to) => { node.style.left = from + '%'; node.style.width = to - from + '%' }
+  if (piece.target != null) {
+    for (const [reach, color] of [[17, 'var(--mint)'], [10, 'var(--sun)'], [4, 'var(--bg)']]) {
+      const zone = el('div', { class: 'zone' })
+      paint(zone, Math.max(piece.target - reach, 0), Math.min(piece.target + reach, 100))
+      zone.style.background = color
+      rail.append(zone)
+    }
+  }
+  const pin = piece.marker != null && el('div', { class: 'pin' })
+  if (pin) pin.style.left = piece.marker + '%'
+  const node = el('div', { class: 'panel' },
+    el('div', { class: 'ends' }, el('span', {}, piece.left ?? ''), el('span', {}, piece.right ?? '')))
+  const bar = el('div', { class: 'scale' }, rail, pin)
+  node.append(bar)
+  if (!piece.key) return node
+  const range = el('input', { type: 'range', min: 0, max: 100, value: piece.marker, 'aria-label': `De ${piece.left} a ${piece.right}` })
+  let hasMoved = false
+  range.addEventListener('input', () => { hasMoved = true; pin.style.left = range.value + '%' })
+  // The track of the browser is narrower than the bar, so the position is taken from the finger.
+  const follow = event => {
+    if (event.type === 'pointermove' && !event.buttons) return
+    event.preventDefault()
+    const box = bar.getBoundingClientRect()
+    range.value = Math.round(Math.min(Math.max((event.clientX - box.left) / box.width, 0), 1) * 100)
+    range.dispatchEvent(new Event('input'))
+  }
+  range.addEventListener('pointerdown', event => { range.setPointerCapture(event.pointerId); range.focus(); follow(event) })
+  range.addEventListener('pointermove', follow)
+  bar.append(range, el('div', { class: 'ring' }))
+  const send = () => tap({ key: piece.key, value: Number(range.value) })
+  node.append(el('button', { class: 'btn primary', onclick: send }, piece.submit ?? ''))
+  // Only if this phone moved it: another one of the team may have done it.
+  node.lastChance = () => { if (hasMoved) send() }
+  return node
+}
+
+function drawBuzzer(piece) {
+  const button = el('button', { disabled: !piece.isEnabled }, piece.text ?? '')
+  const press = () => {
+    if (button.disabled || pending) return
+    button.classList.add('sent')
+    buzz(60)
+    tap({ key: piece.key })
+  }
+  // It counts when the finger lands, not when it leaves.
+  button.addEventListener('pointerdown', press)
+  button.addEventListener('click', event => { if (event.detail === 0) press() })
+  return el('div', { class: 'buzzer' }, button, piece.isEnabled && piece.detail && el('p', {}, piece.detail))
+}
+
+function drawBomb(piece) {
+  const isMine = piece.isPositive === true
+  const node = el('div', { class: 'bomb' + (isMine ? ' mine' : '') + (piece.isEnabled ? ' lit' : '') },
+    el('i', { 'aria-hidden': 'true' }, piece.isEnabled ? '💣' : piece.text ?? '💥'),
+    piece.isEnabled && piece.text && el('h2', {}, piece.text))
+  if (!isMine) return node
+  if (!piece.isEnabled) {
+    beep(180, 1.1, 'sawtooth', 0.5)
+    buzz(700)
+    return node
+  }
+  const start = Date.now() - (piece.marker ?? 0) * 1000
+  // The same rhythm as in the app, up to a minute.
+  const tick = () => {
+    if (!node.isConnected) return
+    beep(1100, 0.05, 'square', 0.25)
+    buzz(25)
+    setTimeout(tick, 1000 - 800 * Math.min((Date.now() - start) / 60000, 1))
+  }
+  setTimeout(tick)
+  return node
+}
+
+// MARK: Clock
+
+let clockEnd = null, chances = 0
+function setClock() {
+  const clock = screen.clock
+  clearTimeout(chances)
+  $('clock').hidden = !clock
+  clockEnd = clock?.isRunning ? publishedAt + clock.left * 1000 : null
+  if (!clock) return
+  if (clockEnd) {
+    // Whatever is already written goes just before the time is up.
+    const wait = clockEnd - Date.now() - 300
+    if (wait > 0) chances = setTimeout(() => drawn.forEach(piece => piece.node.lastChance?.()), wait)
+  }
+  paintClock()
+}
+function paintClock() {
+  const clock = ticket && screen?.clock
+  if (!clock) return
+  const left = Math.max(clockEnd ? (clockEnd - Date.now()) / 1000 : clock.left, 0)
+  const seconds = Math.min(Math.ceil(left), clock.total)
+  $('clock').querySelector('b').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+  $('clock').querySelector('.fill').style.transform = `scaleX(${Math.min(left / Math.max(clock.total, 1), 1)})`
+  $('clock').classList.toggle('short', seconds <= 10)
+}
+setInterval(() => { if (clockEnd) paintClock() }, 100)
+
+// MARK: Start
+
+document.addEventListener('visibilitychange', () => {
+  if (!ticket) return
+  // The old connection may look alive and not be.
+  if (document.hidden) stop()
+  else { start(); stayAwake() }
+})
+addEventListener('online', () => { if (ticket) start() })
+$('leave').addEventListener('click', () => $('ask').showModal())
+$('ask').addEventListener('click', event => {
+  const value = event.target.value
+  if (value !== 'yes' && value !== 'no') return
+  $('ask').close()
+  if (value !== 'yes' || !ticket) return
+  call('room_leave', { p_key: ticket.key }).catch(() => {})
+  stop()
+  store.set('ticket', null)
+  history.replaceState(null, '', location.pathname)
+  lock?.release().catch(() => {})
+  askCode()
+})
+addEventListener('hashchange', begin)
+
+function begin() {
+  const code = tidy(location.hash)
+  if (ticket?.code === code) return
+  const saved = store.get('ticket')
+  if (saved?.key && (!code || saved.code === code)) return enter(saved)
+  if (ticket) stop()
+  ticket = null
+  askCode(code)
+  if (code.length === 4) search(code)
+}
+begin()
+</script>
+</body>
+</html>
